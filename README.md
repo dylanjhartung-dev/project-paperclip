@@ -27,11 +27,22 @@ python3 src/run_demo.py --mode meko
 ```
 
 ## Layout
-- `data/tickets.json` — 35 synthetic tickets, 8 issue types, repeats marked
+- `data/tickets.json` — 60 synthetic tickets, 14 issue types, repeats marked
 - `src/agents.py` — Intake / Solver / MemoryAgent
 - `src/meko_client.py` — thin Meko client with local fallback
 - `src/run_demo.py` — runs all tickets, writes metrics + traces
-- `docs/` — architecture, demo script, submission checklist
+- `src/upload_playbook.py` — builds the desk's standard-resolutions playbook (docs/support-playbook.md) and uploads it to the datapack knowledge base
+- `docs/` — architecture, demo script, submission checklist, support playbook
+- `results/` — metrics.json + traces.json from the latest run
 
 ## Issue types
-wrong_item, damaged_item, delivery_delay, refund_tender, password_access, missing_items, cancel_order, stock_question
+wrong_item, damaged_item, delivery_delay, refund_tender, password_access, missing_items, cancel_order, stock_question, address_change, exchange_size_color, gift_card_balance, price_match, warranty_question, loyalty_points
+
+## How the search-first loop works
+For every ticket the MemoryAgent first runs a natural-language `context_search`
+across the datapack's conversations, memory and knowledge base. A repeat whose
+prior fix is surfaced resolves in 2 steps / ~450 tokens instead of the
+9 steps / ~1800 tokens a from-scratch solve takes. After a first occurrence is
+solved, the agent re-runs its search as a QA confirmation that the shared
+context now answers it — the same add-context loop Meko's Self-learning tab
+prescribes. Latest live results are in `results/metrics.json`.

@@ -25,6 +25,12 @@ Meko mode talks to the real Meko Cloud:
                         back to search_memory, so first-occurrence behavior
                         and the clean-slate semantics are unchanged.
     save_memory      -> MCP memory_add (structured fix payload in text)
+    save_artifact    -> MCP artifact_put (the fix as a resolution-note
+                        file, resolution-<issue_type>.md, that any agent
+                        can pull back with artifact_get; content is
+                        stable per issue type and artifact_put is
+                        idempotent on identical bytes, so repeat runs
+                        reuse the same 14 artifacts)
     save_conversation-> MCP conversation_create + conversation_add_message
     save_trace       -> MCP conversation_add_message with reasoning/plan
                         on the same conversation (Meko decision trace)
@@ -68,6 +74,7 @@ and traces stay in the datapack permanently.
 The key comes from the environment or the project .env file.
 Never hard-code it, never print it, never commit .env.
 """
+import base64
 import json
 import os
 import pathlib
@@ -103,6 +110,7 @@ def _load_dotenv():
 class LocalMeko:
     def __init__(self):
         self.memory = {}      # issue_type -> artifact
+        self.artifacts = {}   # filename -> fix (local mirror of artifact_put)
         self.conversations = []
         self.traces = []
         self.sessions = []    # ticket ids with a saved session memory
@@ -120,6 +128,9 @@ class LocalMeko:
         return {"fix": artifact["fix"], "source_ticket": artifact["source_ticket"]}
     def save_memory(self, issue_type, artifact):
         self.memory[issue_type] = artifact
+    def save_artifact(self, issue_type, artifact):
+        # Local mirror: record the resolution note the live client uploads.
+        self.artifacts[f"resolution-{issue_type}.md"] = artifact["fix"]
     def save_conversation(self, ticket):
         self.conversations.append(ticket["id"])
     def save_trace(self, trace):
@@ -282,6 +293,33 @@ class MekoClient(LocalMeko):
             "metadata": json.dumps({"app": "paperclip", "kind": "fix", "issue_type": issue_type, "run_id": self.run_id}),
         })
         self.memory[issue_type] = artifact
+        self.save_artifact(issue_type, artifact)
+
+    def save_artifact(self, issue_type, artifact):
+        """Also persist the fix as a Meko artifact: a resolution-note file
+        (resolution-<issue_type>.md) any agent can pull back with
+        artifact_get — the architecture doc's 'resolution note per solved
+        ticket, reused by other agents.' Content is stable per issue
+        type and artifact_put is idempotent on identical bytes, so
+        repeat runs reuse the same artifact instead of piling up copies.
+        Guarded like context_search: an artifact failure must never kill
+        a run — the fix memory above is what resolution depends on."""
+        note = (f"# Resolution note — {issue_type}\n\n"
+                f"Issue type: {issue_type}\n"
+                f"Standard fix: {artifact['fix']}\n\n"
+                f"Saved by the paperClip Solver so any agent can reuse this resolution.\n")
+        try:
+            self._mcp.call_tool("artifact_put", {
+                "filename": f"resolution-{issue_type}.md",
+                "content_base64": base64.b64encode(note.encode()).decode(),
+                "content_type": "text/markdown",
+                "conversation_id": self._context_id,
+                "datapack_id": self.datapack_id,
+                "agent_id": AGENT_ID,
+            })
+            self.artifacts[f"resolution-{issue_type}.md"] = artifact["fix"]
+        except Exception as exc:  # an artifact failure must not kill the run
+            print(f"artifact_put failed for {issue_type}: {exc}", file=sys.stderr)
 
     def search_memory(self, issue_type):
         result = self._mcp.call_tool("memory_search", {

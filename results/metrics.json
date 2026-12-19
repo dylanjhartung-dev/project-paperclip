@@ -6,11 +6,11 @@
   "repeat_avg_tokens": 450.0,
   "resolved_from_memory": 46,
   "context_search_calls": 60,
-  "resolved_via_context_search": 35,
-  "resolved_via_memory_fallback": 11,
+  "resolved_via_context_search": 0,
+  "resolved_via_memory_fallback": 46,
   "confirmation_searches": 14,
-  "confirmation_fix_found": 14,
-  "selflearning_quality_pct": 43,
-  "selflearning_window_searches": 203,
-  "selflearning_window_high": 88
+  "confirmation_fix_found": 0,
+  "selflearning_quality_pct": 87,
+  "selflearning_window_searches": 882,
+  "selflearning_window_high": 767
 }

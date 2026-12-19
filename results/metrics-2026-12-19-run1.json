@@ -1,0 +1,16 @@
+{
+  "tickets": 60,
+  "first_occurrence_avg_steps": 9.0,
+  "repeat_avg_steps": 2.0,
+  "first_occurrence_avg_tokens": 1800.0,
+  "repeat_avg_tokens": 450.0,
+  "resolved_from_memory": 46,
+  "context_search_calls": 60,
+  "resolved_via_context_search": 35,
+  "resolved_via_memory_fallback": 11,
+  "confirmation_searches": 14,
+  "confirmation_fix_found": 14,
+  "selflearning_quality_pct": 77,
+  "selflearning_window_searches": 503,
+  "selflearning_window_high": 388
+}

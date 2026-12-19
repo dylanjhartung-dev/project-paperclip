@@ -33,13 +33,130 @@ from meko_client import MekoClient, AGENT_ID
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLAYBOOK_PATH = ROOT / "docs" / "support-playbook.md"
 
+# Handling detail per issue type: the desk's fuller standard procedure —
+# how the agent recognizes the problem, the checks they run, the policy
+# points that decide the outcome, and the terms customers and agents use
+# for it. This is the depth a new agent is trained on; it is what makes
+# the playbook a real standard-resolutions document rather than a list
+# of one-line answers. (Added Dec 17, 2026 to strengthen the knowledge
+# base for the types whose searches scored closest to the mid band.)
+ENRICHMENTS = {
+    "wrong_item": (
+        "Handling detail: first compare the item in the box against the packing slip. When the slip "
+        "lists the correct item but a different item was packed, this is a warehouse wrong-merchandise-"
+        "shipped error, not a customer mistake: create the replacement for the correct item with no "
+        "return required, tell the guest to keep or donate the wrong item, and log the wrong-merchandise "
+        "reason so the warehouse can trace the pick error. If the slip itself lists the wrong item, the "
+        "order was placed or picked wrong — follow the return-and-replace path instead. Always confirm "
+        "the replacement's estimated delivery window before closing the ticket."
+    ),
+    "damaged_item": (
+        "Handling detail: ask the guest for photos of the damage and the packaging. Damaged merchandise "
+        "normally has to come back before a refund — set up the return with a prepaid label and choose "
+        "refund or replacement per the guest's preference. The exceptions where no return is required "
+        "are broken glass, perishable goods, and cases a manager approves on the call. If the same item "
+        "is a second replacement for the same guest, flag it for review before promising another one."
+    ),
+    "delivery_delay": (
+        "Handling detail: read the tracking history first — a stalled scan at a delivery hub is handled "
+        "differently from a package that never left the warehouse. For hub stalls, file the hub contact "
+        "form and give the guest the callback expectation rather than a guessed date. For carrier stalls, "
+        "open a carrier trace. If a delivery or shipping fee was charged and the promise date was missed, "
+        "refund the delivery fee. Never promise a new delivery date the system does not show."
+    ),
+    "refund_tender": (
+        "Handling detail: refunds normally go back to the original payment method — the original tender — "
+        "and the guest cannot simply choose a different card or account. Common cases: the refund landed "
+        "on a gift card or merchandise card when the guest expected their credit card; the original card "
+        "is closed or expired; the guest paid with one tender and wants the refund moved to another. "
+        "Verify which tender the original payment used and where the refund was actually sent before "
+        "explaining anything. A tender change is an exception: it needs a supervisor's approval, and the "
+        "guest may need to provide photos of the card or statement. Explain the processing time for the "
+        "tender involved (card refunds post in days; merchandise-card refunds are usually instant once "
+        "issued) and never promise a tender move before the exception is approved."
+    ),
+    "password_access": (
+        "Handling detail: confirm the email address on the account first — many lockouts are really a "
+        "second account under an alternate email, and rewards or orders may sit on that other account. "
+        "Walk the guest through the password reset email step by step, including checking spam folders "
+        "and the reset link's expiry. If the reset fails repeatedly, check for account lockout from too "
+        "many attempts before escalating, and verify identity before any manual account change."
+    ),
+    "missing_items": (
+        "Handling detail: a delivered order with items missing is usually one of three things — the order "
+        "shipped in multiple cartons and only some have arrived, an item was on the packing list but never "
+        "packed, or the carton was damaged in transit and lost contents. Verify the carton contents against "
+        "the packing list line by line, check every package's tracking (multi-package shipments deliver on "
+        "different days), and check the carrier's weight scans when a carton may have lost contents. Then "
+        "let the guest choose: reship the missing items or refund them. If a second carton is still in "
+        "transit, tell the guest exactly which items are in it and when it is expected, and only reship or "
+        "refund the items that are genuinely unaccounted for."
+    ),
+    "cancel_order": (
+        "Handling detail: a cancellation only works while the order has not shipped — check the order's "
+        "warehouse stage first. If it is still in fulfillment, submit the distribution-center cancel "
+        "request; if it has already shipped, the guest's options are refusing delivery or returning it. "
+        "Never tell the guest the order is cancelled until the cancel is confirmed in the system, and "
+        "explain that any card authorization is released rather than refunded when the order never shipped."
+    ),
+    "stock_question": (
+        "Handling detail: check live inventory in the item system, including the no-longer-available flag "
+        "and distribution-center stock. For out-of-stock items, give the backorder or restock date only if "
+        "the system shows one — never promise a date that is not in the system. Offer the nearest "
+        "alternative (different size, color, or a similar item) when the guest needs it sooner."
+    ),
+    "address_change": (
+        "Handling detail: an address change is only possible before the order ships — check the order "
+        "status first. Verify the account details, update the ship-to address, and read the full new "
+        "address back to the guest to confirm it before saving. Note the change on the order. If the order "
+        "has already shipped, explain that the address can no longer be changed and discuss the carrier "
+        "options instead."
+    ),
+    "exchange_size_color": (
+        "Handling detail: check stock for the requested size or color first — an exchange cannot be set up "
+        "for an item that is out of stock. Create the exchange with a return label for the original item, "
+        "ship the replacement per exchange policy, and confirm the timeline with the guest, including "
+        "whether the replacement ships when the return is scanned or right away."
+    ),
+    "gift_card_balance": (
+        "Handling detail: verify the gift card number and PIN with the guest, then look up the balance. "
+        "Explain how to apply the card at checkout and that the balance stays on the card for future use. "
+        "If the balance does not match what the guest expects, check the card's transaction history for "
+        "prior purchases or holds before escalating — most mismatches are a forgotten purchase or an "
+        "authorization hold."
+    ),
+    "price_match": (
+        "Handling detail: compare the price the guest paid with the current selling price, and check the "
+        "purchase date against the price adjustment window. If the purchase is inside the window, refund "
+        "the price difference to the original tender. If it is outside the window, explain the policy "
+        "plainly and do not promise an exception that has not been approved."
+    ),
+    "warranty_question": (
+        "Handling detail: look up the product's warranty terms — what is covered, what is excluded, and "
+        "how long the coverage lasts from the purchase date. Explain the claim steps and the proof of "
+        "purchase the guest will need, and distinguish manufacturer warranty coverage from damage caused "
+        "by misuse, which is not covered."
+    ),
+    "loyalty_points": (
+        "Handling detail: verify the account and the purchase the points belong to, then check the points "
+        "posting timeline — points often post a few days after delivery rather than at purchase. If the "
+        "points are genuinely missing and the purchase is eligible, credit the missing points and explain "
+        "when they become usable. Check for a second account under an alternate email before concluding "
+        "points are lost."
+    ),
+}
+
 
 def build_playbook():
     tickets = json.loads((ROOT / "data/tickets.json").read_text())
     firsts = {}
+    phrasings = {}
     for t in tickets:
         if not t["is_repeat"]:
             firsts.setdefault(t["issue_type"], t)
+        msgs = phrasings.setdefault(t["issue_type"], [])
+        if t["customer_message"] not in msgs:
+            msgs.append(t["customer_message"])
     lines = [
         "# Support Desk Standard Resolutions Playbook",
         "",
@@ -59,11 +176,16 @@ def build_playbook():
             f"Situation: {desc}. The customer's message usually reads like: "
             f"\"{ticket['customer_message']}\"",
             "",
+            "How customers describe this problem: "
+            + " | ".join(f"\"{m}\"" for m in phrasings[issue_type]),
+            "",
             f"Agent's search question: {natural_query(ticket)}",
             "",
             f"Standard fix or resolution: {ticket['expected_fix']}",
             "",
         ]
+        if issue_type in ENRICHMENTS:
+            lines += [ENRICHMENTS[issue_type], ""]
     return "\n".join(lines)
 
 
