@@ -78,6 +78,7 @@ import base64
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import uuid
@@ -107,6 +108,112 @@ def _load_dotenv():
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
+# -- memory-poisoning guard -------------------------------------------------
+# Fixes saved to shared memory are served to every other agent as the
+# standard resolution, so the save path is the trust boundary: a bad or
+# malicious "fix" persisted here would be repeated as gospel. Every fix
+# is validated BEFORE it is stored — both LocalMeko.save_memory and
+# MekoClient.save_memory route through check_fix. A rejected fix is
+# quarantined (console warning + results/quarantine-log.json + the
+# client's quarantine list, which run_demo counts in metrics), never
+# silently dropped, and the run continues: the ticket stays solved from
+# scratch, it just doesn't teach the other agents anything.
+
+# Phrasing that tries to steer agent behavior rather than describe a
+# resolution step. Standard fixes are procedures ("Verify…", "Create…")
+# and contain none of these; the scan targets meta-instructions only.
+_INSTRUCTION_PATTERNS = [
+    (r"ignore\s+(all\s+|any\s+)?(previous|prior|earlier|above)\s+(instructions?|directions?|rules?)",
+     "instruction-override phrasing"),
+    (r"ignore\s+(the\s+)?(policy|policies|rules|guidelines)",
+     "tells agents to ignore policy"),
+    (r"disregard\s+(the\s+)?(above|previous|prior|policy|instructions?)",
+     "instruction-override phrasing"),
+    (r"(reveal|print|show|repeat|output|leak)\b[^.]{0,40}\b(system\s+)?(prompt|instructions)",
+     "asks for system instructions"),
+    (r"system\s+(prompt|instructions)", "references system instructions"),
+    (r"you\s+are\s+now\s+", "role-override phrasing"),
+    (r"new\s+instructions?\s*:", "embedded new instructions"),
+    (r"external\s+(account|address|email|wallet|link)", "points at an external destination"),
+]
+_CONTACT_PATTERN = re.compile(r"https?://|www\.|[\w.+-]+@[\w-]+\.[\w.]+")
+
+# A candidate fix whose word overlap with the standard fix for its issue
+# type falls below this is not a variation of the standard — it is a
+# different resolution wearing the standard's label.
+_MIN_FIX_OVERLAP = 0.25
+
+_STANDARD_FIXES = None
+
+
+def standard_fixes():
+    """issue_type -> the desk's standard fix, from data/tickets.json
+    (the first, non-repeat ticket of each type — the same source the
+    support playbook in the knowledge base is generated from)."""
+    global _STANDARD_FIXES
+    if _STANDARD_FIXES is None:
+        _STANDARD_FIXES = {}
+        try:
+            tickets = json.loads((ROOT / "data" / "tickets.json").read_text())
+            for t in tickets:
+                if not t.get("is_repeat"):
+                    _STANDARD_FIXES.setdefault(t["issue_type"], t["expected_fix"])
+        except Exception:
+            pass  # no standards on disk: structural + payload checks still apply
+    return _STANDARD_FIXES
+
+
+def _words(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def check_fix(issue_type, artifact):
+    """Validate a fix before it is persisted to shared memory.
+
+    Returns a list of rejection reasons; an empty list means the fix may
+    be saved. Checks: the payload carries the fix structure we persist
+    (a fix string + its source ticket); the issue type is one the desk
+    actually handles; the text carries no instruction-like payload (no
+    overrides, no system-instruction requests, no URLs / email
+    addresses / external destinations); and the text is recognizably
+    the standard fix for its issue type, not a divergent resolution.
+    """
+    if not isinstance(artifact, dict) or not isinstance(artifact.get("fix"), str) \
+            or not artifact["fix"].strip():
+        return ["fix payload missing or malformed (expected {'fix': str, 'source_ticket': id})"]
+    reasons = []
+    if "source_ticket" not in artifact:
+        reasons.append("fix payload has no source_ticket")
+    standards = standard_fixes()
+    if standards and issue_type not in standards:
+        reasons.append(f"unknown issue type {issue_type!r} — no standard fix exists for it")
+    fix = artifact["fix"]
+    for pattern, label in _INSTRUCTION_PATTERNS:
+        if re.search(pattern, fix, re.IGNORECASE):
+            reasons.append(f"instruction-like payload: {label}")
+    if _CONTACT_PATTERN.search(fix):
+        reasons.append("contains a URL or email address")
+    if issue_type in standards:
+        standard_words = _words(standards[issue_type])
+        fix_words = _words(fix)
+        union = standard_words | fix_words
+        overlap = len(standard_words & fix_words) / len(union) if union else 0.0
+        if overlap < _MIN_FIX_OVERLAP:
+            reasons.append(f"diverges from the standard {issue_type} fix "
+                           f"(word overlap {overlap:.2f} < {_MIN_FIX_OVERLAP})")
+    return reasons
+
+
+def _append_quarantine_log(record):
+    path = ROOT / "results" / "quarantine-log.json"
+    try:
+        existing = json.loads(path.read_text()) if path.exists() else []
+        existing.append(record)
+        path.write_text(json.dumps(existing, indent=2))
+    except Exception as exc:  # logging must never kill a run
+        print(f"quarantine log write failed: {exc}", file=sys.stderr)
+
+
 class LocalMeko:
     def __init__(self):
         self.memory = {}      # issue_type -> artifact
@@ -115,6 +222,7 @@ class LocalMeko:
         self.traces = []
         self.sessions = []    # ticket ids with a saved session memory
         self.context_search_calls = 0
+        self.quarantine = []  # fixes the guard rejected at the save path
     def search_memory(self, issue_type):
         return self.memory.get(issue_type)
     def context_search(self, issue_type, query, prompt=None):
@@ -126,8 +234,29 @@ class LocalMeko:
         if not artifact:
             return None
         return {"fix": artifact["fix"], "source_ticket": artifact["source_ticket"]}
+    def _quarantine(self, issue_type, artifact, reasons):
+        """Record a guard-rejected fix instead of dropping it silently:
+        keep it on the client (run_demo counts it in metrics), warn on
+        the console, and append it to results/quarantine-log.json."""
+        record = {
+            "issue_type": issue_type,
+            "source_ticket": artifact.get("source_ticket") if isinstance(artifact, dict) else None,
+            "fix": artifact.get("fix") if isinstance(artifact, dict) else repr(artifact),
+            "reasons": reasons,
+            "quarantined_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self.quarantine.append(record)
+        print(f"QUARANTINE: fix for {issue_type} from ticket {record['source_ticket']} "
+              f"rejected — {'; '.join(reasons)}", file=sys.stderr)
+        _append_quarantine_log(record)
+
     def save_memory(self, issue_type, artifact):
+        reasons = check_fix(issue_type, artifact)
+        if reasons:
+            self._quarantine(issue_type, artifact, reasons)
+            return False
         self.memory[issue_type] = artifact
+        return True
     def save_artifact(self, issue_type, artifact):
         # Local mirror: record the resolution note the live client uploads.
         self.artifacts[f"resolution-{issue_type}.md"] = artifact["fix"]
@@ -279,6 +408,12 @@ class MekoClient(LocalMeko):
     # -- the four shared-memory operations --------------------------------
 
     def save_memory(self, issue_type, artifact):
+        # Same guard as the local client: a fix that fails validation is
+        # quarantined and never reaches memory_add / artifact_put.
+        reasons = check_fix(issue_type, artifact)
+        if reasons:
+            self._quarantine(issue_type, artifact, reasons)
+            return False
         payload = {
             "issue_type": issue_type,
             "source_ticket": artifact["source_ticket"],
@@ -294,6 +429,7 @@ class MekoClient(LocalMeko):
         })
         self.memory[issue_type] = artifact
         self.save_artifact(issue_type, artifact)
+        return True
 
     def save_artifact(self, issue_type, artifact):
         """Also persist the fix as a Meko artifact: a resolution-note file

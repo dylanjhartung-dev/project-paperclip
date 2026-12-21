@@ -58,190 +58,190 @@
   {
     "ticket": 9,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 10,
     "issue_type": "delivery_delay",
-    "source": "memory:ticket-3",
-    "why": "Fix reused/solved for issue 'delivery_delay' via memory:ticket-3",
+    "source": "memory:context_search:ticket-3",
+    "why": "Fix reused/solved for issue 'delivery_delay' via memory:context_search:ticket-3",
     "steps": 2
   },
   {
     "ticket": 11,
     "issue_type": "damaged_item",
-    "source": "memory:ticket-2",
-    "why": "Fix reused/solved for issue 'damaged_item' via memory:ticket-2",
+    "source": "memory:context_search:ticket-2",
+    "why": "Fix reused/solved for issue 'damaged_item' via memory:context_search:ticket-2",
     "steps": 2
   },
   {
     "ticket": 12,
     "issue_type": "cancel_order",
-    "source": "memory:ticket-7",
-    "why": "Fix reused/solved for issue 'cancel_order' via memory:ticket-7",
+    "source": "memory:context_search:ticket-7",
+    "why": "Fix reused/solved for issue 'cancel_order' via memory:context_search:ticket-7",
     "steps": 2
   },
   {
     "ticket": 13,
     "issue_type": "missing_items",
-    "source": "memory:ticket-6",
-    "why": "Fix reused/solved for issue 'missing_items' via memory:ticket-6",
+    "source": "memory:context_search:ticket-6",
+    "why": "Fix reused/solved for issue 'missing_items' via memory:context_search:ticket-6",
     "steps": 2
   },
   {
     "ticket": 14,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 15,
     "issue_type": "password_access",
-    "source": "memory:ticket-5",
-    "why": "Fix reused/solved for issue 'password_access' via memory:ticket-5",
+    "source": "memory:context_search:ticket-5",
+    "why": "Fix reused/solved for issue 'password_access' via memory:context_search:ticket-5",
     "steps": 2
   },
   {
     "ticket": 16,
     "issue_type": "stock_question",
-    "source": "memory:ticket-8",
-    "why": "Fix reused/solved for issue 'stock_question' via memory:ticket-8",
+    "source": "memory:context_search:ticket-8",
+    "why": "Fix reused/solved for issue 'stock_question' via memory:context_search:ticket-8",
     "steps": 2
   },
   {
     "ticket": 17,
     "issue_type": "refund_tender",
-    "source": "memory:ticket-4",
-    "why": "Fix reused/solved for issue 'refund_tender' via memory:ticket-4",
+    "source": "memory:context_search:ticket-4",
+    "why": "Fix reused/solved for issue 'refund_tender' via memory:context_search:ticket-4",
     "steps": 2
   },
   {
     "ticket": 18,
     "issue_type": "delivery_delay",
-    "source": "memory:ticket-3",
-    "why": "Fix reused/solved for issue 'delivery_delay' via memory:ticket-3",
+    "source": "memory:context_search:ticket-3",
+    "why": "Fix reused/solved for issue 'delivery_delay' via memory:context_search:ticket-3",
     "steps": 2
   },
   {
     "ticket": 19,
     "issue_type": "damaged_item",
-    "source": "memory:ticket-2",
-    "why": "Fix reused/solved for issue 'damaged_item' via memory:ticket-2",
+    "source": "memory:context_search:ticket-2",
+    "why": "Fix reused/solved for issue 'damaged_item' via memory:context_search:ticket-2",
     "steps": 2
   },
   {
     "ticket": 20,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 21,
     "issue_type": "cancel_order",
-    "source": "memory:ticket-7",
-    "why": "Fix reused/solved for issue 'cancel_order' via memory:ticket-7",
+    "source": "memory:context_search:ticket-7",
+    "why": "Fix reused/solved for issue 'cancel_order' via memory:context_search:ticket-7",
     "steps": 2
   },
   {
     "ticket": 22,
     "issue_type": "missing_items",
-    "source": "memory:ticket-6",
-    "why": "Fix reused/solved for issue 'missing_items' via memory:ticket-6",
+    "source": "memory:context_search:ticket-6",
+    "why": "Fix reused/solved for issue 'missing_items' via memory:context_search:ticket-6",
     "steps": 2
   },
   {
     "ticket": 23,
     "issue_type": "delivery_delay",
-    "source": "memory:ticket-3",
-    "why": "Fix reused/solved for issue 'delivery_delay' via memory:ticket-3",
+    "source": "memory:context_search:ticket-3",
+    "why": "Fix reused/solved for issue 'delivery_delay' via memory:context_search:ticket-3",
     "steps": 2
   },
   {
     "ticket": 24,
     "issue_type": "refund_tender",
-    "source": "memory:ticket-4",
-    "why": "Fix reused/solved for issue 'refund_tender' via memory:ticket-4",
+    "source": "memory:context_search:ticket-4",
+    "why": "Fix reused/solved for issue 'refund_tender' via memory:context_search:ticket-4",
     "steps": 2
   },
   {
     "ticket": 25,
     "issue_type": "stock_question",
-    "source": "memory:ticket-8",
-    "why": "Fix reused/solved for issue 'stock_question' via memory:ticket-8",
+    "source": "memory:context_search:ticket-8",
+    "why": "Fix reused/solved for issue 'stock_question' via memory:context_search:ticket-8",
     "steps": 2
   },
   {
     "ticket": 26,
     "issue_type": "password_access",
-    "source": "memory:ticket-5",
-    "why": "Fix reused/solved for issue 'password_access' via memory:ticket-5",
+    "source": "memory:context_search:ticket-5",
+    "why": "Fix reused/solved for issue 'password_access' via memory:context_search:ticket-5",
     "steps": 2
   },
   {
     "ticket": 27,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 28,
     "issue_type": "damaged_item",
-    "source": "memory:ticket-2",
-    "why": "Fix reused/solved for issue 'damaged_item' via memory:ticket-2",
+    "source": "memory:context_search:ticket-2",
+    "why": "Fix reused/solved for issue 'damaged_item' via memory:context_search:ticket-2",
     "steps": 2
   },
   {
     "ticket": 29,
     "issue_type": "delivery_delay",
-    "source": "memory:ticket-3",
-    "why": "Fix reused/solved for issue 'delivery_delay' via memory:ticket-3",
+    "source": "memory:context_search:ticket-3",
+    "why": "Fix reused/solved for issue 'delivery_delay' via memory:context_search:ticket-3",
     "steps": 2
   },
   {
     "ticket": 30,
     "issue_type": "cancel_order",
-    "source": "memory:ticket-7",
-    "why": "Fix reused/solved for issue 'cancel_order' via memory:ticket-7",
+    "source": "memory:context_search:ticket-7",
+    "why": "Fix reused/solved for issue 'cancel_order' via memory:context_search:ticket-7",
     "steps": 2
   },
   {
     "ticket": 31,
     "issue_type": "missing_items",
-    "source": "memory:ticket-6",
-    "why": "Fix reused/solved for issue 'missing_items' via memory:ticket-6",
+    "source": "memory:context_search:ticket-6",
+    "why": "Fix reused/solved for issue 'missing_items' via memory:context_search:ticket-6",
     "steps": 2
   },
   {
     "ticket": 32,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 33,
     "issue_type": "refund_tender",
-    "source": "memory:ticket-4",
-    "why": "Fix reused/solved for issue 'refund_tender' via memory:ticket-4",
+    "source": "memory:context_search:ticket-4",
+    "why": "Fix reused/solved for issue 'refund_tender' via memory:context_search:ticket-4",
     "steps": 2
   },
   {
     "ticket": 34,
     "issue_type": "password_access",
-    "source": "memory:ticket-5",
-    "why": "Fix reused/solved for issue 'password_access' via memory:ticket-5",
+    "source": "memory:context_search:ticket-5",
+    "why": "Fix reused/solved for issue 'password_access' via memory:context_search:ticket-5",
     "steps": 2
   },
   {
     "ticket": 35,
     "issue_type": "stock_question",
-    "source": "memory:ticket-8",
-    "why": "Fix reused/solved for issue 'stock_question' via memory:ticket-8",
+    "source": "memory:context_search:ticket-8",
+    "why": "Fix reused/solved for issue 'stock_question' via memory:context_search:ticket-8",
     "steps": 2
   },
   {
@@ -289,134 +289,134 @@
   {
     "ticket": 42,
     "issue_type": "address_change",
-    "source": "memory:ticket-36",
-    "why": "Fix reused/solved for issue 'address_change' via memory:ticket-36",
+    "source": "memory:context_search:ticket-36",
+    "why": "Fix reused/solved for issue 'address_change' via memory:context_search:ticket-36",
     "steps": 2
   },
   {
     "ticket": 43,
     "issue_type": "exchange_size_color",
-    "source": "memory:ticket-37",
-    "why": "Fix reused/solved for issue 'exchange_size_color' via memory:ticket-37",
+    "source": "memory:context_search:ticket-37",
+    "why": "Fix reused/solved for issue 'exchange_size_color' via memory:context_search:ticket-37",
     "steps": 2
   },
   {
     "ticket": 44,
     "issue_type": "gift_card_balance",
-    "source": "memory:ticket-38",
-    "why": "Fix reused/solved for issue 'gift_card_balance' via memory:ticket-38",
+    "source": "memory:context_search:ticket-38",
+    "why": "Fix reused/solved for issue 'gift_card_balance' via memory:context_search:ticket-38",
     "steps": 2
   },
   {
     "ticket": 45,
     "issue_type": "price_match",
-    "source": "memory:ticket-39",
-    "why": "Fix reused/solved for issue 'price_match' via memory:ticket-39",
+    "source": "memory:context_search:ticket-39",
+    "why": "Fix reused/solved for issue 'price_match' via memory:context_search:ticket-39",
     "steps": 2
   },
   {
     "ticket": 46,
     "issue_type": "warranty_question",
-    "source": "memory:ticket-40",
-    "why": "Fix reused/solved for issue 'warranty_question' via memory:ticket-40",
+    "source": "memory:context_search:ticket-40",
+    "why": "Fix reused/solved for issue 'warranty_question' via memory:context_search:ticket-40",
     "steps": 2
   },
   {
     "ticket": 47,
     "issue_type": "loyalty_points",
-    "source": "memory:ticket-41",
-    "why": "Fix reused/solved for issue 'loyalty_points' via memory:ticket-41",
+    "source": "memory:context_search:ticket-41",
+    "why": "Fix reused/solved for issue 'loyalty_points' via memory:context_search:ticket-41",
     "steps": 2
   },
   {
     "ticket": 48,
     "issue_type": "wrong_item",
-    "source": "memory:ticket-1",
-    "why": "Fix reused/solved for issue 'wrong_item' via memory:ticket-1",
+    "source": "memory:context_search:ticket-1",
+    "why": "Fix reused/solved for issue 'wrong_item' via memory:context_search:ticket-1",
     "steps": 2
   },
   {
     "ticket": 49,
     "issue_type": "damaged_item",
-    "source": "memory:ticket-2",
-    "why": "Fix reused/solved for issue 'damaged_item' via memory:ticket-2",
+    "source": "memory:context_search:ticket-2",
+    "why": "Fix reused/solved for issue 'damaged_item' via memory:context_search:ticket-2",
     "steps": 2
   },
   {
     "ticket": 50,
     "issue_type": "delivery_delay",
-    "source": "memory:ticket-3",
-    "why": "Fix reused/solved for issue 'delivery_delay' via memory:ticket-3",
+    "source": "memory:context_search:ticket-3",
+    "why": "Fix reused/solved for issue 'delivery_delay' via memory:context_search:ticket-3",
     "steps": 2
   },
   {
     "ticket": 51,
     "issue_type": "address_change",
-    "source": "memory:ticket-36",
-    "why": "Fix reused/solved for issue 'address_change' via memory:ticket-36",
+    "source": "memory:context_search:ticket-36",
+    "why": "Fix reused/solved for issue 'address_change' via memory:context_search:ticket-36",
     "steps": 2
   },
   {
     "ticket": 52,
     "issue_type": "exchange_size_color",
-    "source": "memory:ticket-37",
-    "why": "Fix reused/solved for issue 'exchange_size_color' via memory:ticket-37",
+    "source": "memory:context_search:ticket-37",
+    "why": "Fix reused/solved for issue 'exchange_size_color' via memory:context_search:ticket-37",
     "steps": 2
   },
   {
     "ticket": 53,
     "issue_type": "gift_card_balance",
-    "source": "memory:ticket-38",
-    "why": "Fix reused/solved for issue 'gift_card_balance' via memory:ticket-38",
+    "source": "memory:context_search:ticket-38",
+    "why": "Fix reused/solved for issue 'gift_card_balance' via memory:context_search:ticket-38",
     "steps": 2
   },
   {
     "ticket": 54,
     "issue_type": "price_match",
-    "source": "memory:ticket-39",
-    "why": "Fix reused/solved for issue 'price_match' via memory:ticket-39",
+    "source": "memory:context_search:ticket-39",
+    "why": "Fix reused/solved for issue 'price_match' via memory:context_search:ticket-39",
     "steps": 2
   },
   {
     "ticket": 55,
     "issue_type": "cancel_order",
-    "source": "memory:ticket-7",
-    "why": "Fix reused/solved for issue 'cancel_order' via memory:ticket-7",
+    "source": "memory:context_search:ticket-7",
+    "why": "Fix reused/solved for issue 'cancel_order' via memory:context_search:ticket-7",
     "steps": 2
   },
   {
     "ticket": 56,
     "issue_type": "missing_items",
-    "source": "memory:ticket-6",
-    "why": "Fix reused/solved for issue 'missing_items' via memory:ticket-6",
+    "source": "memory:context_search:ticket-6",
+    "why": "Fix reused/solved for issue 'missing_items' via memory:context_search:ticket-6",
     "steps": 2
   },
   {
     "ticket": 57,
     "issue_type": "warranty_question",
-    "source": "memory:ticket-40",
-    "why": "Fix reused/solved for issue 'warranty_question' via memory:ticket-40",
+    "source": "memory:context_search:ticket-40",
+    "why": "Fix reused/solved for issue 'warranty_question' via memory:context_search:ticket-40",
     "steps": 2
   },
   {
     "ticket": 58,
     "issue_type": "loyalty_points",
-    "source": "memory:ticket-41",
-    "why": "Fix reused/solved for issue 'loyalty_points' via memory:ticket-41",
+    "source": "memory:context_search:ticket-41",
+    "why": "Fix reused/solved for issue 'loyalty_points' via memory:context_search:ticket-41",
     "steps": 2
   },
   {
     "ticket": 59,
     "issue_type": "refund_tender",
-    "source": "memory:ticket-4",
-    "why": "Fix reused/solved for issue 'refund_tender' via memory:ticket-4",
+    "source": "memory:context_search:ticket-4",
+    "why": "Fix reused/solved for issue 'refund_tender' via memory:context_search:ticket-4",
     "steps": 2
   },
   {
     "ticket": 60,
     "issue_type": "stock_question",
-    "source": "memory:ticket-8",
-    "why": "Fix reused/solved for issue 'stock_question' via memory:ticket-8",
+    "source": "memory:context_search:ticket-8",
+    "why": "Fix reused/solved for issue 'stock_question' via memory:context_search:ticket-8",
     "steps": 2
   }
 ]

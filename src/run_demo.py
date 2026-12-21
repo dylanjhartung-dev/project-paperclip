@@ -47,6 +47,7 @@ def main():
         "resolved_via_memory_fallback": memory_agent.resolved_via_memory_fallback,
         "confirmation_searches": memory_agent.confirmation_searches,
         "confirmation_fix_found": memory_agent.confirmation_fix_found,
+        "quarantined_fixes": len(getattr(meko, "quarantine", [])),
     }
     if args.mode == "meko":
         # Read back Meko's Self-learning quality with this run's searches
